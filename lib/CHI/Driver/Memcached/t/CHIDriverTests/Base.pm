@@ -21,6 +21,29 @@ sub required_modules {
 sub supports_get_namespaces     { 0 }
 sub supports_expires_on_backend { 1 }
 
+sub test_backend_expiration_boundaries : Tests {
+    my $self = shift;
+    my $cache = $self->new_cache( expires_on_backend => 1 );
+    my $key = 'medium';
+
+    for my $ttl ( 2_592_000, 2_592_001, 31 * 86400, 'never' ) {
+        $cache->set( $key, $ttl, $ttl );
+        is( $cache->get($key), $ttl, "entry survives TTL $ttl" );
+    }
+    $cache->expire($key);
+    is( $cache->get($key), undef, 'expire invalidates the previous value' );
+    is( $cache->get_object($key), undef, 'expire removes the backend entry' );
+
+    for my $ttl ( 0, 'now', { expires_at => time - 5 } ) {
+        $cache->set( $key, 'old', 'never' );
+        $cache->set( $key, 'new', $ttl );
+        is( $cache->get($key), undef, 'old value cannot reappear' );
+        is( $cache->get_object($key), undef, 'no non-expiring entry remains' );
+    }
+    $cache->set( $key, 'missing', 'now' );
+    is( $cache->get_object($key), undef, 'expiring a missing entry is safe' );
+}
+
 sub connect_to_memcached : Test(startup) {
     my $self = shift;
     require IO::Socket::INET;

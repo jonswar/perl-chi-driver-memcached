@@ -2,6 +2,13 @@ Revision history for CHI-Driver-Memcached
 
 ** denotes an incompatible change
 
+Unreleased
+
+- Fix backend expiration for all three clients. Delete expired keys,
+  round positive fractions up and convert durations exceeding 30 days
+  to Unix timestamps - RT #106092
+- Report failed writes and expiration deletes via on_set_error.
+
 0.16  Sep 11, 2014
 
 - specifically depend on Moose, until such time as this is converted to Moo
