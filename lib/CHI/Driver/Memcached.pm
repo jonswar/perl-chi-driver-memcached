@@ -53,6 +53,19 @@ I<debug>.
 If you need more control over the options passed to Cache::Memcached::*, you
 may specify a hash directly in C<memd_params>.
 
+=head1 EXPIRATION
+
+By default CHI manages expiration itself. With C<expires_on_backend>
+enabled, all three drivers round positive durations up to whole seconds.
+Durations up to and including 30 days are sent as relative seconds.
+Longer durations are converted to Unix timestamps, so keep the client
+and server clocks synchronized.
+
+An immediate or past expiration deletes the key, including any previous
+value. Memcached treats an expiration of zero as unlimited storage.
+Entries set with C<never> are written without an expiration argument.
+When the backend deletes an entry, C<get_object> can no longer retrieve it.
+
 =head1 METHODS
 
 Besides the standard CHI methods:
